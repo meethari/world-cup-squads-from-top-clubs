@@ -26,33 +26,31 @@ export default function CountryPage() {
         ← Back to all countries
       </Link>
       <h1>{country.country}</h1>
-      <div className="table-scroll">
-        <table className="squad-table">
-          <thead>
-            <tr>
-              <th>Club</th>
-              <th>Player</th>
-              <th>Position</th>
+      <table className="squad-table">
+        <thead>
+          <tr>
+            <th>Club</th>
+            <th>Player</th>
+            <th>Position</th>
+          </tr>
+        </thead>
+        <tbody>
+          {country.players.map((player, i) => (
+            <tr key={i}>
+              <td>
+                <ClubIcon
+                  player={player}
+                  tooltip={player.league ? [player.club, LEAGUE_NAMES[player.league]] : [player.club]}
+                  pinned={revealedIndex === i}
+                  onClick={() => setRevealedIndex(revealedIndex === i ? null : i)}
+                />
+              </td>
+              <td>{player.name}</td>
+              <td>{player.position}</td>
             </tr>
-          </thead>
-          <tbody>
-            {country.players.map((player, i) => (
-              <tr key={i}>
-                <td>
-                  <ClubIcon
-                    player={player}
-                    tooltip={player.league ? [player.club, LEAGUE_NAMES[player.league]] : [player.club]}
-                    pinned={revealedIndex === i}
-                    onClick={() => setRevealedIndex(revealedIndex === i ? null : i)}
-                  />
-                </td>
-                <td>{player.name}</td>
-                <td>{player.position}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

@@ -214,6 +214,20 @@
   transform: translateX(-50%) scale(1);
 }
 
+/* The squad table's club icon always sits in a narrow first column near the
+   page edge, so a centered tooltip would overflow off-screen — anchor it to
+   the icon's left edge and let it grow rightward into the table instead. */
+.squad-table .reveal-label {
+  left: 0;
+  transform: scale(0.85);
+  transform-origin: left bottom;
+}
+
+.squad-table .club-icon.pinned .reveal-label,
+.squad-table .club-icon:hover .reveal-label {
+  transform: scale(1);
+}
+
 .back-link {
   display: inline-block;
   color: var(--accent);
@@ -225,12 +239,6 @@
 
 .back-link:hover {
   text-decoration: underline;
-}
-
-.table-scroll {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 .squad-table {
