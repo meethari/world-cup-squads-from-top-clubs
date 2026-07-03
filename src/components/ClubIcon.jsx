@@ -6,7 +6,13 @@ export default function ClubIcon({ player, tooltip }) {
       ) : (
         <span className="club-icon-fallback">{player.club.slice(0, 2).toUpperCase()}</span>
       )}
-      <span className="reveal-label">{tooltip}</span>
+      <span className="reveal-label">
+        {tooltip.map((line, i) => (
+          <span key={i} className="reveal-line">
+            {line}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }

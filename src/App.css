@@ -122,13 +122,16 @@
   bottom: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%) scale(0.85);
-  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
   background: var(--text-h);
   color: #fff;
   font-family: var(--heading);
   font-size: 12px;
   font-weight: 500;
-  padding: 4px 10px;
+  padding: 6px 10px;
   border-radius: 10px;
   z-index: 1;
   box-shadow: var(--shadow);
@@ -136,6 +139,15 @@
   visibility: hidden;
   transition: opacity 0.05s ease-out, transform 0.05s ease-out;
   pointer-events: none;
+}
+
+.reveal-line {
+  white-space: nowrap;
+}
+
+.reveal-line:not(:first-child) {
+  opacity: 0.75;
+  font-size: 11px;
 }
 
 .club-icon:hover .reveal-label {

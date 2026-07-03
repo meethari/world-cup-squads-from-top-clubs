@@ -38,7 +38,7 @@ export default function CountryPage() {
               <td>
                 <ClubIcon
                   player={player}
-                  tooltip={player.league ? `${player.club} · ${LEAGUE_NAMES[player.league]}` : player.club}
+                  tooltip={player.league ? [player.club, LEAGUE_NAMES[player.league]] : [player.club]}
                 />
               </td>
               <td>{player.name}</td>

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { LEAGUE_NAMES } from "../leagueMeta";
 import ClubIcon from "./ClubIcon";
 
 export default function CountryRow({ country, players }) {
@@ -8,7 +9,11 @@ export default function CountryRow({ country, players }) {
       <span className="country-count">{players.length}</span>
       <div className="icon-strip">
         {players.map((player, i) => (
-          <ClubIcon key={i} player={player} tooltip={player.name} />
+          <ClubIcon
+            key={i}
+            player={player}
+            tooltip={[player.name, player.club, LEAGUE_NAMES[player.league]]}
+          />
         ))}
       </div>
     </Link>
