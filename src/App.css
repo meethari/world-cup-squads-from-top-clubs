@@ -156,8 +156,10 @@
   transition: transform 0.06s ease-out;
 }
 
-.club-icon:hover img {
-  transform: scale(1.15);
+@media (hover: hover) {
+  .club-icon:hover img {
+    transform: scale(1.15);
+  }
 }
 
 .club-icon-fallback {
@@ -207,11 +209,21 @@
   font-size: 11px;
 }
 
-.club-icon.pinned .reveal-label,
-.club-icon:hover .reveal-label {
+.club-icon.pinned .reveal-label {
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) scale(1);
+}
+
+/* Real hover only — on touch devices the browser can keep :hover "stuck"
+   active after a tap, which would fight with the click-toggled .pinned
+   class and make a second tap fail to dismiss the tooltip. */
+@media (hover: hover) {
+  .club-icon:hover .reveal-label {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) scale(1);
+  }
 }
 
 /* The squad table's club icon always sits in a narrow first column near the
@@ -223,9 +235,14 @@
   transform-origin: left bottom;
 }
 
-.squad-table .club-icon.pinned .reveal-label,
-.squad-table .club-icon:hover .reveal-label {
+.squad-table .club-icon.pinned .reveal-label {
   transform: scale(1);
+}
+
+@media (hover: hover) {
+  .squad-table .club-icon:hover .reveal-label {
+    transform: scale(1);
+  }
 }
 
 .back-link {
