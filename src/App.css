@@ -1,0 +1,80 @@
+.app {
+  text-align: left;
+  padding: 32px 20px 64px;
+}
+
+.app h1 {
+  font-size: 32px;
+  margin: 0 0 8px;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  color: var(--text);
+  font-size: 15px;
+  max-width: 640px;
+  margin-bottom: 32px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.country-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.country-name {
+  flex: 0 0 160px;
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+.country-count {
+  flex: 0 0 24px;
+  font-size: 13px;
+  color: var(--text);
+  text-align: right;
+}
+
+.icon-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.league-icon {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.league-icon img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  border-radius: 4px;
+  padding: 2px;
+  background: var(--code-bg);
+}
+
+.reveal-label {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--text-h);
+  color: var(--bg);
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  z-index: 1;
+  box-shadow: var(--shadow);
+}
