@@ -8,7 +8,7 @@ const CLUB_OPTIONS = ALL_CLUBS.map((c) => ({ value: c.clubLink, label: c.club, l
 const selectStyles = {
   control: (base, state) => ({
     ...base,
-    minWidth: 240,
+    width: "100%",
     borderRadius: 999,
     borderColor: state.isFocused ? "var(--accent)" : "var(--border)",
     boxShadow: "none",
@@ -72,7 +72,7 @@ export default function FilterBar({ selectedLeagues, onChangeLeagues, selectedCl
           onChange={(selected) => onChangeClubs(selected.map((o) => o.value))}
           formatOptionLabel={formatClubOption}
           placeholder="All clubs"
-          styles={{ ...selectStyles, control: (base, state) => ({ ...selectStyles.control(base, state), minWidth: 260 }) }}
+          styles={selectStyles}
           classNamePrefix="rs"
         />
       </div>

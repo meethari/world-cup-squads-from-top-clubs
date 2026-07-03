@@ -1,6 +1,13 @@
-export default function ClubIcon({ player, tooltip }) {
+export default function ClubIcon({ player, tooltip, pinned, onClick }) {
   return (
-    <span className="club-icon">
+    <span
+      className={`club-icon${pinned ? " pinned" : ""}`}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onClick?.();
+      }}
+    >
       {player.logo ? (
         <img src={player.logo} alt={player.club} />
       ) : (

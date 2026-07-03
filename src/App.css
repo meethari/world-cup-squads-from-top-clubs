@@ -31,6 +31,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
+  flex: 1 1 240px;
 }
 
 .filter-label {
@@ -140,6 +142,7 @@
 .club-icon {
   position: relative;
   display: inline-flex;
+  cursor: pointer;
 }
 
 .club-icon img {
@@ -204,6 +207,7 @@
   font-size: 11px;
 }
 
+.club-icon.pinned .reveal-label,
 .club-icon:hover .reveal-label {
   opacity: 1;
   visibility: visible;
@@ -221,6 +225,12 @@
 
 .back-link:hover {
   text-decoration: underline;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .squad-table {
@@ -256,4 +266,56 @@
 
 .squad-table tr:nth-child(odd) td {
   background: #eef3ff;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .club-icon {
+    padding: 6px;
+    margin: -6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app {
+    padding: 20px 16px 48px;
+  }
+
+  .app h1 {
+    font-size: 24px;
+    line-height: 122%;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .filter-group {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .clear-filters {
+    align-self: flex-start;
+  }
+
+  .country-row {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .country-name {
+    flex: 0 1 auto;
+  }
+
+  .icon-strip {
+    flex: 1 1 100%;
+  }
 }
