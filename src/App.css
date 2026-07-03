@@ -4,43 +4,69 @@
 }
 
 .app h1 {
-  font-size: 32px;
+  font-size: 34px;
   margin: 0 0 8px;
-  letter-spacing: -0.5px;
 }
 
 .subtitle {
   color: var(--text);
   font-size: 15px;
   max-width: 640px;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
 .rows {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--border);
+  gap: 10px;
 }
 
 .country-row {
+  --row-tint: #ffeef5;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--row-tint);
+  box-shadow: var(--shadow);
+}
+
+.rows > .country-row:nth-child(5n + 1) {
+  --row-tint: #ffeef5;
+}
+.rows > .country-row:nth-child(5n + 2) {
+  --row-tint: #eaf3ff;
+}
+.rows > .country-row:nth-child(5n + 3) {
+  --row-tint: #eafff1;
+}
+.rows > .country-row:nth-child(5n + 4) {
+  --row-tint: #fff8e0;
+}
+.rows > .country-row:nth-child(5n + 5) {
+  --row-tint: #f3ecff;
 }
 
 .country-name {
   flex: 0 0 160px;
-  font-weight: 500;
+  font-weight: 600;
+  font-family: var(--heading);
   color: var(--text-h);
 }
 
 .country-count {
-  flex: 0 0 24px;
-  font-size: 13px;
-  color: var(--text);
-  text-align: right;
+  flex: 0 0 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text-h);
+  box-shadow: var(--shadow);
 }
 
 .icon-strip {
@@ -49,32 +75,63 @@
   gap: 6px;
 }
 
-.league-icon {
+.club-icon {
   position: relative;
   display: inline-flex;
-  cursor: pointer;
 }
 
-.league-icon img {
-  width: 22px;
-  height: 22px;
+.club-icon img {
+  width: 26px;
+  height: 26px;
   object-fit: contain;
-  border-radius: 4px;
-  padding: 2px;
-  background: var(--code-bg);
+  border-radius: 8px;
+  padding: 3px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease;
+}
+
+.club-icon:hover img {
+  transform: scale(1.15);
+}
+
+.club-icon-fallback {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
 }
 
 .reveal-label {
   position: absolute;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 8px);
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(-50%) scale(0.85);
   white-space: nowrap;
   background: var(--text-h);
-  color: var(--bg);
+  color: #fff;
+  font-family: var(--heading);
   font-size: 12px;
-  padding: 3px 8px;
-  border-radius: 4px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 10px;
   z-index: 1;
   box-shadow: var(--shadow);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  pointer-events: none;
+}
+
+.club-icon:hover .reveal-label {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) scale(1);
 }
