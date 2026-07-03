@@ -1,4 +1,4 @@
-export default function ClubIcon({ player }) {
+export default function ClubIcon({ player, tooltip }) {
   return (
     <span className="club-icon">
       {player.logo ? (
@@ -6,7 +6,7 @@ export default function ClubIcon({ player }) {
       ) : (
         <span className="club-icon-fallback">{player.club.slice(0, 2).toUpperCase()}</span>
       )}
-      <span className="reveal-label">{player.name}</span>
+      <span className="reveal-label">{tooltip}</span>
     </span>
   );
 }

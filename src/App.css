@@ -30,6 +30,14 @@
   border-radius: 16px;
   background: var(--row-tint);
   box-shadow: var(--shadow);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.country-row:hover {
+  transform: scale(1.01);
 }
 
 .rows > .country-row:nth-child(5n + 1) {
@@ -88,7 +96,7 @@
   padding: 3px;
   background: #fff;
   box-shadow: var(--shadow);
-  transition: transform 0.15s ease;
+  transition: transform 0.06s ease-out;
 }
 
 .club-icon:hover img {
@@ -126,7 +134,7 @@
   box-shadow: var(--shadow);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.12s ease, transform 0.12s ease;
+  transition: opacity 0.05s ease-out, transform 0.05s ease-out;
   pointer-events: none;
 }
 
@@ -134,4 +142,52 @@
   opacity: 1;
   visibility: visible;
   transform: translateX(-50%) scale(1);
+}
+
+.back-link {
+  display: inline-block;
+  color: var(--accent);
+  font-weight: 600;
+  font-family: var(--heading);
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.squad-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+
+.squad-table th {
+  text-align: left;
+  font-family: var(--heading);
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 600;
+  padding: 0 12px 4px;
+}
+
+.squad-table td {
+  background: #fff5fb;
+  padding: 8px 12px;
+  font-size: 15px;
+  color: var(--text-h);
+}
+
+.squad-table td:first-child {
+  border-radius: 12px 0 0 12px;
+  width: 48px;
+}
+
+.squad-table td:last-child {
+  border-radius: 0 12px 12px 0;
+}
+
+.squad-table tr:nth-child(odd) td {
+  background: #eef3ff;
 }
