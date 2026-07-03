@@ -15,6 +15,60 @@
   margin-bottom: 28px;
 }
 
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-label {
+  font-family: var(--heading);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.club-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.club-option-league {
+  color: var(--text);
+  font-size: 11px;
+}
+
+.clear-filters {
+  align-self: center;
+  font-family: var(--heading);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.no-results {
+  color: var(--text);
+  font-size: 15px;
+  padding: 24px 0;
+}
+
 .rows {
   display: flex;
   flex-direction: column;

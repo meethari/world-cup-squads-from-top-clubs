@@ -25,8 +25,34 @@ export function groupByClubDescending(players) {
   return ordered.flat();
 }
 
-export const HOME_ROWS = COUNTRIES.map(({ country, players }) => ({
-  country,
-  players: groupByClubDescending(players.filter((p) => p.league)),
-}))
-  .sort((a, b) => b.players.length - a.players.length || a.country.localeCompare(b.country));
+// Every Big-5 club that appears in the squads, for the club filter's search list.
+export const ALL_CLUBS = (() => {
+  const byLink = new Map();
+  for (const { players } of COUNTRIES) {
+    for (const p of players) {
+      if (p.league && !byLink.has(p.clubLink)) {
+        byLink.set(p.clubLink, { clubLink: p.clubLink, club: p.club, league: p.league });
+      }
+    }
+  }
+  return [...byLink.values()].sort((a, b) => a.club.localeCompare(b.club));
+})();
+
+// Recomputes the ranked country rows for a given set of selected leagues/clubs.
+// An empty selection for either dimension means "no restriction" on that dimension.
+export function computeHomeRows({ leagues = [], clubs = [] } = {}) {
+  const leagueSet = new Set(leagues);
+  const clubSet = new Set(clubs);
+  const filterActive = leagueSet.size > 0 || clubSet.size > 0;
+
+  const rows = COUNTRIES.map(({ country, players }) => {
+    const filtered = players.filter(
+      (p) => p.league && (leagueSet.size === 0 || leagueSet.has(p.league)) && (clubSet.size === 0 || clubSet.has(p.clubLink))
+    );
+    return { country, players: groupByClubDescending(filtered) };
+  });
+
+  return rows
+    .filter((r) => !filterActive || r.players.length > 0)
+    .sort((a, b) => b.players.length - a.players.length || a.country.localeCompare(b.country));
+}
