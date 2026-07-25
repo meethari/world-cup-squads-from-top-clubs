@@ -16,9 +16,20 @@ async function fetchWikitext(pageTitle) {
     encodeURIComponent(pageTitle) +
     "&prop=wikitext&format=json&formatversion=2";
   const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
-  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(`Wikipedia API returned HTTP ${res.status} ${res.statusText} for "${pageTitle}"`);
+  }
+  let json;
+  try {
+    json = await res.json();
+  } catch (cause) {
+    throw new Error(`Wikipedia API returned a non-JSON response for "${pageTitle}"`, { cause });
+  }
   if (json.error) {
     throw new Error(`Wikipedia API error for "${pageTitle}": ${json.error.info}`);
+  }
+  if (typeof json.parse?.wikitext !== "string") {
+    throw new Error(`Wikipedia API response for "${pageTitle}" contained no wikitext`);
   }
   return json.parse.wikitext;
 }
@@ -43,6 +54,9 @@ function extractTemplateInstances(wikitext, templateName) {
         j++;
       }
     } while (depth > 0 && j < wikitext.length);
+    if (depth > 0) {
+      throw new Error(`Unbalanced braces in "${templateName}" template starting at offset ${idx}`);
+    }
     results.push(wikitext.slice(idx, j));
     i = j;
   }
@@ -102,12 +116,17 @@ function extractPlayers(sectionBody) {
     const params = Object.fromEntries(splitTemplateParams(inner).filter(([k]) => k));
     const nameLink = matchWikilink(params.name);
     const clubLink = matchWikilink(params.club);
-    return {
+    const player = {
       name: nameLink ? nameLink.display : params.name,
       position: params.pos,
       club: clubLink ? clubLink.display : params.club,
       clubLink: clubLink ? clubLink.target : params.club,
     };
+    const missing = Object.keys(player).filter((k) => !player[k]);
+    if (missing.length > 0) {
+      throw new Error(`Player template is missing ${missing.join(", ")}: ${tpl}`);
+    }
+    return player;
   });
   return players;
 }
@@ -142,6 +161,9 @@ function extractAllWikitables(sectionText) {
         j++;
       }
     } while (depth > 0 && j < sectionText.length);
+    if (depth > 0) {
+      throw new Error(`Unbalanced wikitable markup starting at offset ${start}`);
+    }
     tables.push(sectionText.slice(start, j));
     i = j;
   }
@@ -181,6 +203,9 @@ async function buildClubToLeagueMap() {
     let clubs = candidates.find((c) => c.length >= 16 && c.length <= 20);
     if (!clubs) {
       clubs = candidates.reduce((best, c) => (c.length > (best?.length ?? 0) ? c : best), null) ?? [];
+      if (clubs.length === 0) {
+        throw new Error(`${slug}: no clubs found in the "Teams" section of "${page}"`);
+      }
       console.warn(`WARNING: ${slug}: no table with 16-20 clubs found, using best guess with ${clubs.length}`);
     }
     for (const club of clubs) map[club] = slug;
@@ -213,6 +238,9 @@ async function main() {
 
   const allPlayers = output.flatMap((c) => c.players);
   const totalBig5 = allPlayers.filter((p) => p.league).length;
+  if (totalBig5 === 0) {
+    throw new Error("No player was matched to a Big-5 league; refusing to overwrite data/worldcup-squads.json");
+  }
   console.log(`\nTotal Big-5 players: ${totalBig5} across ${output.length} countries`);
   for (const { slug } of LEAGUE_SOURCES) {
     console.log(`  ${slug}: ${allPlayers.filter((p) => p.league === slug).length}`);

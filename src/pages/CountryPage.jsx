@@ -4,9 +4,20 @@ import { findCountry } from "../data";
 import { LEAGUE_NAMES } from "../leagueMeta";
 import ClubIcon from "../components/ClubIcon";
 
+// A malformed percent-escape in the URL makes decodeURIComponent throw, which
+// would take down the whole route instead of showing the not-found state.
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+}
+
 export default function CountryPage() {
   const { countryName } = useParams();
-  const country = findCountry(decodeURIComponent(countryName));
+  const decodedName = safeDecode(countryName);
+  const country = decodedName === null ? undefined : findCountry(decodedName);
   const [revealedIndex, setRevealedIndex] = useState(null);
 
   if (!country) {
