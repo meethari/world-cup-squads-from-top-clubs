@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import { extractBalancedBlocks, fetchWikitext, matchWikilink, runScript } from "./wiki.js";
 
+export { matchWikilink };
+
 const LEAGUE_SOURCES = [
   { slug: "premier-league", page: "2025–26 Premier League" },
   { slug: "la-liga", page: "2025–26 La Liga" },
@@ -9,11 +11,11 @@ const LEAGUE_SOURCES = [
   { slug: "ligue-1", page: "2025–26 Ligue 1" },
 ];
 
-function extractTemplateInstances(wikitext, templateName) {
+export function extractTemplateInstances(wikitext, templateName) {
   return extractBalancedBlocks(wikitext, "{{", "}}", "{{" + templateName);
 }
 
-function splitTemplateParams(templateBody) {
+export function splitTemplateParams(templateBody) {
   const params = [];
   let current = "";
   let curly = 0;
@@ -37,7 +39,7 @@ function splitTemplateParams(templateBody) {
   });
 }
 
-function splitCountrySections(wikitext) {
+export function splitCountrySections(wikitext) {
   const headerRe = /^===\s*([^=].*?)\s*===$/gm;
   const matches = [...wikitext.matchAll(headerRe)];
   const allSections = matches.map((m, idx) => ({
@@ -53,7 +55,7 @@ function splitCountrySections(wikitext) {
   return sections;
 }
 
-function extractPlayers(sectionBody) {
+export function extractPlayers(sectionBody) {
   const players = extractTemplateInstances(sectionBody, "nat fs g player").map((tpl) => {
     const inner = tpl.replace(/^\{\{nat fs g player\|/, "").replace(/\}\}$/, "");
     const params = Object.fromEntries(splitTemplateParams(inner).filter(([k]) => k));
@@ -69,7 +71,7 @@ function extractPlayers(sectionBody) {
   return players;
 }
 
-function extractSection(wikitext, headingName) {
+export function extractSection(wikitext, headingName) {
   const startRe = new RegExp(`^==\\s*${headingName}\\s*==$`, "m");
   const m = startRe.exec(wikitext);
   if (!m) throw new Error(`No "${headingName}" section found`);
@@ -80,11 +82,11 @@ function extractSection(wikitext, headingName) {
   return wikitext.slice(start, n ? n.index : wikitext.length);
 }
 
-function extractAllWikitables(sectionText) {
+export function extractAllWikitables(sectionText) {
   return extractBalancedBlocks(sectionText, "{|", "|}");
 }
 
-function extractClubLinksFromTable(tableText) {
+export function extractClubLinksFromTable(tableText) {
   const rows = tableText.split(/\n\|-/).slice(1);
   const links = [];
   let pendingSkip = 0; // rowspan continuation rows have no first-column cell to read
@@ -158,4 +160,4 @@ async function main() {
   console.log("\nWrote data/worldcup-squads.json");
 }
 
-runScript(main);
+runScript(main, import.meta.url);

@@ -3,7 +3,7 @@ import { fetchWikitext, runScript, sleep, wikiFetch } from "./wiki.js";
 
 const HOSTS = ["en.wikipedia.org", "commons.wikimedia.org"];
 
-function extractInfoboxImage(wikitext) {
+export function extractInfoboxImage(wikitext) {
   const idx = wikitext.search(/\{\{Infobox football club/i);
   if (idx === -1) return null;
   const chunk = wikitext.slice(idx, idx + 2000);
@@ -16,7 +16,7 @@ function extractInfoboxImage(wikitext) {
     .replace(/\]\]$/, "");
 }
 
-function slugify(name) {
+export function slugify(name) {
   return name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -73,4 +73,4 @@ async function main() {
   console.log(`\nDone: ${Object.keys(clubLogos).length}/${clubLinks.size} clubs got a logo`);
 }
 
-runScript(main);
+runScript(main, import.meta.url);

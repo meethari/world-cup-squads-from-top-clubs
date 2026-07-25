@@ -1,5 +1,7 @@
 // Shared helpers for the Wikipedia data-prep scripts.
 
+import { pathToFileURL } from "node:url";
+
 export const USER_AGENT =
   "soccer-viz-prep-script/1.0 (personal project; contact: srinivasulu.hari@gmail.com)";
 
@@ -70,7 +72,10 @@ export function matchWikilink(text) {
   return { target: m[1].trim().replace(/_/g, " "), display: (m[2] || m[1]).trim() };
 }
 
-export function runScript(main) {
+// Runs `main` only when the calling module is the process entrypoint, so the
+// script's helpers stay importable from tests.
+export function runScript(main, moduleUrl) {
+  if (!process.argv[1] || moduleUrl !== pathToFileURL(process.argv[1]).href) return;
   main().catch((err) => {
     console.error(err);
     process.exit(1);
