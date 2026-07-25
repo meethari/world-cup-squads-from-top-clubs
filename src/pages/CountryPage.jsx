@@ -1,20 +1,24 @@
-import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { findCountry } from "../data";
-import { LEAGUE_NAMES } from "../leagueMeta";
+import { playerTooltipLines } from "../leagueMeta";
+import { useRevealedIndex } from "../useRevealedIndex";
 import ClubIcon from "../components/ClubIcon";
 
 export default function CountryPage() {
   const { countryName } = useParams();
   const country = findCountry(decodeURIComponent(countryName));
-  const [revealedIndex, setRevealedIndex] = useState(null);
+  const revealProps = useRevealedIndex();
+
+  const backLink = (
+    <Link to="/" className="back-link">
+      ← Back to all countries
+    </Link>
+  );
 
   if (!country) {
     return (
       <div className="app">
-        <Link to="/" className="back-link">
-          ← Back to all countries
-        </Link>
+        {backLink}
         <h1>Country not found</h1>
       </div>
     );
@@ -22,9 +26,7 @@ export default function CountryPage() {
 
   return (
     <div className="app">
-      <Link to="/" className="back-link">
-        ← Back to all countries
-      </Link>
+      {backLink}
       <h1>{country.country}</h1>
       <table className="squad-table">
         <thead>
@@ -40,9 +42,8 @@ export default function CountryPage() {
               <td>
                 <ClubIcon
                   player={player}
-                  tooltip={player.league ? [player.club, LEAGUE_NAMES[player.league]] : [player.club]}
-                  pinned={revealedIndex === i}
-                  onClick={() => setRevealedIndex(revealedIndex === i ? null : i)}
+                  tooltip={playerTooltipLines(player)}
+                  {...revealProps(i)}
                 />
               </td>
               <td>{player.name}</td>

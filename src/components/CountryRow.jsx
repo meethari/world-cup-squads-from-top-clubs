@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { LEAGUE_NAMES } from "../leagueMeta";
+import { playerTooltipLines } from "../leagueMeta";
+import { useRevealedIndex } from "../useRevealedIndex";
 import ClubIcon from "./ClubIcon";
 
 export default function CountryRow({ country, players }) {
-  const [revealedIndex, setRevealedIndex] = useState(null);
+  const revealProps = useRevealedIndex();
 
   return (
     <Link to={`/country/${encodeURIComponent(country)}`} className="country-row">
@@ -15,9 +15,8 @@ export default function CountryRow({ country, players }) {
           <ClubIcon
             key={i}
             player={player}
-            tooltip={[player.name, player.club, LEAGUE_NAMES[player.league]]}
-            pinned={revealedIndex === i}
-            onClick={() => setRevealedIndex(revealedIndex === i ? null : i)}
+            tooltip={playerTooltipLines(player, { includeName: true })}
+            {...revealProps(i)}
           />
         ))}
       </div>

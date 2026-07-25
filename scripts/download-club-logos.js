@@ -1,31 +1,7 @@
 import fs from "node:fs";
+import { fetchWikitext, runScript, sleep, wikiFetch } from "./wiki.js";
 
-const USER_AGENT = "soccer-viz-prep-script/1.0 (personal project; contact: srinivasulu.hari@gmail.com)";
 const HOSTS = ["en.wikipedia.org", "commons.wikimedia.org"];
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function fetchWithRetry(url, options, retries = 4) {
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    const res = await fetch(url, options);
-    if (res.status !== 429) return res;
-    await sleep(1000 * 2 ** attempt);
-  }
-  throw new Error(`Rate limited after ${retries} retries: ${url}`);
-}
-
-async function fetchWikitext(pageTitle) {
-  const url =
-    "https://en.wikipedia.org/w/api.php?action=parse&page=" +
-    encodeURIComponent(pageTitle) +
-    "&prop=wikitext&format=json&formatversion=2";
-  const res = await fetchWithRetry(url, { headers: { "User-Agent": USER_AGENT } });
-  const json = await res.json();
-  if (json.error) return null;
-  return json.parse.wikitext;
-}
 
 function extractInfoboxImage(wikitext) {
   const idx = wikitext.search(/\{\{Infobox football club/i);
@@ -50,7 +26,7 @@ function slugify(name) {
 async function downloadImage(filename) {
   for (const host of HOSTS) {
     const url = `https://${host}/wiki/Special:FilePath/${encodeURIComponent(filename)}`;
-    const res = await fetchWithRetry(url, { headers: { "User-Agent": USER_AGENT } });
+    const res = await wikiFetch(url);
     if (res.ok) return Buffer.from(await res.arrayBuffer());
   }
   return null;
@@ -72,7 +48,7 @@ async function main() {
   for (const clubLink of clubLinks) {
     i++;
     process.stdout.write(`[${i}/${clubLinks.size}] ${clubLink} ... `);
-    const wikitext = await fetchWikitext(clubLink);
+    const wikitext = await fetchWikitext(clubLink, { optional: true });
     const imageFile = wikitext ? extractInfoboxImage(wikitext) : null;
     if (!imageFile) {
       console.log("no infobox image found");
@@ -97,7 +73,4 @@ async function main() {
   console.log(`\nDone: ${Object.keys(clubLogos).length}/${clubLinks.size} clubs got a logo`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+runScript(main);
