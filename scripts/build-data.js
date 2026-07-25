@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const USER_AGENT = "soccer-viz-prep-script/1.0 (personal project; contact: srinivasulu.hari@gmail.com)";
 
@@ -23,7 +24,7 @@ async function fetchWikitext(pageTitle) {
   return json.parse.wikitext;
 }
 
-function extractTemplateInstances(wikitext, templateName) {
+export function extractTemplateInstances(wikitext, templateName) {
   const needle = "{{" + templateName;
   const results = [];
   let i = 0;
@@ -49,7 +50,7 @@ function extractTemplateInstances(wikitext, templateName) {
   return results;
 }
 
-function splitTemplateParams(templateBody) {
+export function splitTemplateParams(templateBody) {
   const params = [];
   let current = "";
   let curly = 0;
@@ -73,14 +74,14 @@ function splitTemplateParams(templateBody) {
   });
 }
 
-function matchWikilink(text) {
+export function matchWikilink(text) {
   if (!text) return null;
   const m = text.trim().match(/\[\[([^|\]]+)(?:\|([^\]]+))?\]\]/);
   if (!m) return null;
   return { target: m[1].trim().replace(/_/g, " "), display: (m[2] || m[1]).trim() };
 }
 
-function splitCountrySections(wikitext) {
+export function splitCountrySections(wikitext) {
   const headerRe = /^===\s*([^=].*?)\s*===$/gm;
   const matches = [...wikitext.matchAll(headerRe)];
   const allSections = matches.map((m, idx) => ({
@@ -96,7 +97,7 @@ function splitCountrySections(wikitext) {
   return sections;
 }
 
-function extractPlayers(sectionBody) {
+export function extractPlayers(sectionBody) {
   const players = extractTemplateInstances(sectionBody, "nat fs g player").map((tpl) => {
     const inner = tpl.replace(/^\{\{nat fs g player\|/, "").replace(/\}\}$/, "");
     const params = Object.fromEntries(splitTemplateParams(inner).filter(([k]) => k));
@@ -112,7 +113,7 @@ function extractPlayers(sectionBody) {
   return players;
 }
 
-function extractSection(wikitext, headingName) {
+export function extractSection(wikitext, headingName) {
   const startRe = new RegExp(`^==\\s*${headingName}\\s*==$`, "m");
   const m = startRe.exec(wikitext);
   if (!m) throw new Error(`No "${headingName}" section found`);
@@ -123,7 +124,7 @@ function extractSection(wikitext, headingName) {
   return wikitext.slice(start, n ? n.index : wikitext.length);
 }
 
-function extractAllWikitables(sectionText) {
+export function extractAllWikitables(sectionText) {
   const tables = [];
   let i = 0;
   while (true) {
@@ -148,7 +149,7 @@ function extractAllWikitables(sectionText) {
   return tables;
 }
 
-function extractClubLinksFromTable(tableText) {
+export function extractClubLinksFromTable(tableText) {
   const rows = tableText.split(/\n\|-/).slice(1);
   const links = [];
   let pendingSkip = 0; // rowspan continuation rows have no first-column cell to read
@@ -222,7 +223,9 @@ async function main() {
   console.log("\nWrote data/worldcup-squads.json");
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

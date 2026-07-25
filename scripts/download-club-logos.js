@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const USER_AGENT = "soccer-viz-prep-script/1.0 (personal project; contact: srinivasulu.hari@gmail.com)";
 const HOSTS = ["en.wikipedia.org", "commons.wikimedia.org"];
@@ -27,7 +28,7 @@ async function fetchWikitext(pageTitle) {
   return json.parse.wikitext;
 }
 
-function extractInfoboxImage(wikitext) {
+export function extractInfoboxImage(wikitext) {
   const idx = wikitext.search(/\{\{Infobox football club/i);
   if (idx === -1) return null;
   const chunk = wikitext.slice(idx, idx + 2000);
@@ -40,7 +41,7 @@ function extractInfoboxImage(wikitext) {
     .replace(/\]\]$/, "");
 }
 
-function slugify(name) {
+export function slugify(name) {
   return name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -97,7 +98,9 @@ async function main() {
   console.log(`\nDone: ${Object.keys(clubLogos).length}/${clubLinks.size} clubs got a logo`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
