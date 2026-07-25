@@ -7,13 +7,21 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// Retries on rate limiting, server errors and transient network failures; any
+// other outcome (including 4xx) is returned to the caller to interpret.
 async function fetchWithRetry(url, options, retries = 4) {
+  let lastError = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
-    const res = await fetch(url, options);
-    if (res.status !== 429) return res;
+    try {
+      const res = await fetch(url, options);
+      if (res.status !== 429 && res.status < 500) return res;
+      lastError = new Error(`HTTP ${res.status} ${res.statusText}`);
+    } catch (err) {
+      lastError = err;
+    }
     await sleep(1000 * 2 ** attempt);
   }
-  throw new Error(`Rate limited after ${retries} retries: ${url}`);
+  throw new Error(`Giving up on ${url} after ${retries} retries: ${lastError.message}`, { cause: lastError });
 }
 
 async function fetchWikitext(pageTitle) {
@@ -22,8 +30,21 @@ async function fetchWikitext(pageTitle) {
     encodeURIComponent(pageTitle) +
     "&prop=wikitext&format=json&formatversion=2";
   const res = await fetchWithRetry(url, { headers: { "User-Agent": USER_AGENT } });
-  const json = await res.json();
-  if (json.error) return null;
+  let json;
+  try {
+    json = await res.json();
+  } catch (cause) {
+    throw new Error(`Wikipedia API returned a non-JSON response for "${pageTitle}"`, { cause });
+  }
+  // A missing page is an expected outcome for a club without a Wikipedia
+  // article; anything else means the request itself went wrong.
+  if (json.error?.code === "missingtitle") return null;
+  if (json.error) {
+    throw new Error(`Wikipedia API error for "${pageTitle}": ${json.error.info}`);
+  }
+  if (typeof json.parse?.wikitext !== "string") {
+    throw new Error(`Wikipedia API response for "${pageTitle}" contained no wikitext`);
+  }
   return json.parse.wikitext;
 }
 
@@ -48,12 +69,14 @@ function slugify(name) {
 }
 
 async function downloadImage(filename) {
+  const failures = [];
   for (const host of HOSTS) {
     const url = `https://${host}/wiki/Special:FilePath/${encodeURIComponent(filename)}`;
     const res = await fetchWithRetry(url, { headers: { "User-Agent": USER_AGENT } });
-    if (res.ok) return Buffer.from(await res.arrayBuffer());
+    if (res.ok) return { buf: Buffer.from(await res.arrayBuffer()) };
+    failures.push(`${host}: HTTP ${res.status} ${res.statusText}`);
   }
-  return null;
+  return { error: failures.join(", ") };
 }
 
 async function main() {
@@ -68,33 +91,50 @@ async function main() {
   fs.mkdirSync("public/clubs", { recursive: true });
   const clubLogos = {};
 
+  const failures = [];
   let i = 0;
   for (const clubLink of clubLinks) {
     i++;
     process.stdout.write(`[${i}/${clubLinks.size}] ${clubLink} ... `);
-    const wikitext = await fetchWikitext(clubLink);
-    const imageFile = wikitext ? extractInfoboxImage(wikitext) : null;
-    if (!imageFile) {
-      console.log("no infobox image found");
-      await sleep(300);
-      continue;
-    }
-    const buf = await downloadImage(imageFile);
-    if (!buf) {
-      console.log(`FAILED to download ${imageFile}`);
-      await sleep(300);
-      continue;
-    }
-    const ext = imageFile.slice(imageFile.lastIndexOf(".")).toLowerCase();
-    const slug = slugify(clubLink);
-    fs.writeFileSync(`public/clubs/${slug}${ext}`, buf);
-    clubLogos[clubLink] = `/clubs/${slug}${ext}`;
-    console.log(`ok (${buf.length} bytes)`);
+    const reason = await downloadClubLogo(clubLink, clubLogos);
+    console.log(reason ?? "ok");
+    if (reason) failures.push(`${clubLink}: ${reason}`);
     await sleep(300);
   }
 
+  if (Object.keys(clubLogos).length === 0) {
+    throw new Error("No logo could be downloaded; refusing to overwrite data/club-logos.json");
+  }
   fs.writeFileSync("data/club-logos.json", JSON.stringify(clubLogos, null, 2));
   console.log(`\nDone: ${Object.keys(clubLogos).length}/${clubLinks.size} clubs got a logo`);
+
+  if (failures.length > 0) {
+    console.error(`\n${failures.length} club(s) have no logo:`);
+    for (const failure of failures) console.error(`  ${failure}`);
+    process.exitCode = 1;
+  }
+}
+
+// Downloads one club's logo into public/clubs and records it in clubLogos.
+// Returns null on success, or a human-readable reason for the failure.
+async function downloadClubLogo(clubLink, clubLogos) {
+  const wikitext = await fetchWikitext(clubLink);
+  if (!wikitext) return "no Wikipedia article found";
+  const imageFile = extractInfoboxImage(wikitext);
+  if (!imageFile) return "no infobox image found";
+
+  const dot = imageFile.lastIndexOf(".");
+  if (dot === -1) return `image "${imageFile}" has no file extension`;
+  const slug = slugify(clubLink);
+  if (!slug) return `club link "${clubLink}" slugifies to an empty filename`;
+
+  const { buf, error } = await downloadImage(imageFile);
+  if (!buf) return `failed to download ${imageFile} (${error})`;
+
+  const path = `/clubs/${slug}${imageFile.slice(dot).toLowerCase()}`;
+  fs.writeFileSync(`public${path}`, buf);
+  clubLogos[clubLink] = path;
+  return null;
 }
 
 main().catch((err) => {
