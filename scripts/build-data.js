@@ -1,7 +1,7 @@
 import fs from "node:fs";
-import { pathToFileURL } from "node:url";
+import { extractBalancedBlocks, fetchWikitext, matchWikilink, runScript } from "./wiki.js";
 
-const USER_AGENT = "soccer-viz-prep-script/1.0 (personal project; contact: srinivasulu.hari@gmail.com)";
+export { matchWikilink };
 
 const LEAGUE_SOURCES = [
   { slug: "premier-league", page: "2025–26 Premier League" },
@@ -11,43 +11,8 @@ const LEAGUE_SOURCES = [
   { slug: "ligue-1", page: "2025–26 Ligue 1" },
 ];
 
-async function fetchWikitext(pageTitle) {
-  const url =
-    "https://en.wikipedia.org/w/api.php?action=parse&page=" +
-    encodeURIComponent(pageTitle) +
-    "&prop=wikitext&format=json&formatversion=2";
-  const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
-  const json = await res.json();
-  if (json.error) {
-    throw new Error(`Wikipedia API error for "${pageTitle}": ${json.error.info}`);
-  }
-  return json.parse.wikitext;
-}
-
 export function extractTemplateInstances(wikitext, templateName) {
-  const needle = "{{" + templateName;
-  const results = [];
-  let i = 0;
-  while (true) {
-    const idx = wikitext.indexOf(needle, i);
-    if (idx === -1) break;
-    let depth = 0;
-    let j = idx;
-    do {
-      if (wikitext.substr(j, 2) === "{{") {
-        depth++;
-        j += 2;
-      } else if (wikitext.substr(j, 2) === "}}") {
-        depth--;
-        j += 2;
-      } else {
-        j++;
-      }
-    } while (depth > 0 && j < wikitext.length);
-    results.push(wikitext.slice(idx, j));
-    i = j;
-  }
-  return results;
+  return extractBalancedBlocks(wikitext, "{{", "}}", "{{" + templateName);
 }
 
 export function splitTemplateParams(templateBody) {
@@ -72,13 +37,6 @@ export function splitTemplateParams(templateBody) {
     const eq = p.indexOf("=");
     return eq === -1 ? [null, p.trim()] : [p.slice(0, eq).trim(), p.slice(eq + 1).trim()];
   });
-}
-
-export function matchWikilink(text) {
-  if (!text) return null;
-  const m = text.trim().match(/\[\[([^|\]]+)(?:\|([^\]]+))?\]\]/);
-  if (!m) return null;
-  return { target: m[1].trim().replace(/_/g, " "), display: (m[2] || m[1]).trim() };
 }
 
 export function splitCountrySections(wikitext) {
@@ -125,28 +83,7 @@ export function extractSection(wikitext, headingName) {
 }
 
 export function extractAllWikitables(sectionText) {
-  const tables = [];
-  let i = 0;
-  while (true) {
-    const start = sectionText.indexOf("{|", i);
-    if (start === -1) break;
-    let depth = 0;
-    let j = start;
-    do {
-      if (sectionText.substr(j, 2) === "{|") {
-        depth++;
-        j += 2;
-      } else if (sectionText.substr(j, 2) === "|}") {
-        depth--;
-        j += 2;
-      } else {
-        j++;
-      }
-    } while (depth > 0 && j < sectionText.length);
-    tables.push(sectionText.slice(start, j));
-    i = j;
-  }
-  return tables;
+  return extractBalancedBlocks(sectionText, "{|", "|}");
 }
 
 export function extractClubLinksFromTable(tableText) {
@@ -223,9 +160,4 @@ async function main() {
   console.log("\nWrote data/worldcup-squads.json");
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
-}
+runScript(main, import.meta.url);

@@ -1,6 +1,6 @@
 import Select from "react-select";
 import { ALL_CLUBS } from "../data";
-import { LEAGUE_NAMES } from "../leagueMeta";
+import { LEAGUE_NAMES, leagueName } from "../leagueMeta";
 
 const LEAGUE_OPTIONS = Object.entries(LEAGUE_NAMES).map(([slug, name]) => ({ value: slug, label: name }));
 const CLUB_OPTIONS = ALL_CLUBS.map((c) => ({ value: c.clubLink, label: c.club, league: c.league }));
@@ -40,7 +40,25 @@ function formatClubOption(option) {
   return (
     <div className="club-option">
       <span>{option.label}</span>
-      {option.league && <span className="club-option-league">{LEAGUE_NAMES[option.league]}</span>}
+      {option.league && <span className="club-option-league">{leagueName(option.league)}</span>}
+    </div>
+  );
+}
+
+function MultiSelectFilter({ label, options, selected, onChange, placeholder, formatOptionLabel }) {
+  return (
+    <div className="filter-group">
+      <span className="filter-label">{label}</span>
+      <Select
+        isMulti
+        options={options}
+        value={options.filter((o) => selected.includes(o.value))}
+        onChange={(chosen) => onChange(chosen.map((o) => o.value))}
+        formatOptionLabel={formatOptionLabel}
+        placeholder={placeholder}
+        styles={selectStyles}
+        classNamePrefix="rs"
+      />
     </div>
   );
 }
@@ -50,32 +68,22 @@ export default function FilterBar({ selectedLeagues, onChangeLeagues, selectedCl
 
   return (
     <div className="filter-bar">
-      <div className="filter-group">
-        <span className="filter-label">Leagues</span>
-        <Select
-          isMulti
-          options={LEAGUE_OPTIONS}
-          value={LEAGUE_OPTIONS.filter((o) => selectedLeagues.includes(o.value))}
-          onChange={(selected) => onChangeLeagues(selected.map((o) => o.value))}
-          placeholder="All leagues"
-          styles={selectStyles}
-          classNamePrefix="rs"
-        />
-      </div>
+      <MultiSelectFilter
+        label="Leagues"
+        options={LEAGUE_OPTIONS}
+        selected={selectedLeagues}
+        onChange={onChangeLeagues}
+        placeholder="All leagues"
+      />
 
-      <div className="filter-group">
-        <span className="filter-label">Clubs</span>
-        <Select
-          isMulti
-          options={CLUB_OPTIONS}
-          value={CLUB_OPTIONS.filter((o) => selectedClubs.includes(o.value))}
-          onChange={(selected) => onChangeClubs(selected.map((o) => o.value))}
-          formatOptionLabel={formatClubOption}
-          placeholder="All clubs"
-          styles={selectStyles}
-          classNamePrefix="rs"
-        />
-      </div>
+      <MultiSelectFilter
+        label="Clubs"
+        options={CLUB_OPTIONS}
+        selected={selectedClubs}
+        onChange={onChangeClubs}
+        placeholder="All clubs"
+        formatOptionLabel={formatClubOption}
+      />
 
       {hasFilters && (
         <button type="button" className="clear-filters" onClick={onClearAll}>
